@@ -1,0 +1,68 @@
+import heapq
+
+GOAL = ((1, 2, 3), (4, 5, 6), (7, 8, 9))
+
+def heuristic(state):
+    h = 0
+    for i in range(3):
+        for j in range(3):
+            if state[i][j] != 9:
+                x = (state[i][j] - 1) // 3
+                y = (state[i][j] - 1) % 3
+                h += abs(i - x) + abs(j - y)
+    return h
+
+def neighbors(state):
+    s = [list(r) for r in state]
+
+    for i in range(3):
+        for j in range(3):
+            if s[i][j] == 9:
+                x, y = i, j
+
+    moves = [(-1, 0), (1, 0), (0, -1), (0, 1)]
+    result = []
+
+    for dx, dy in moves:
+        nx, ny = x + dx, y + dy
+        if 0 <= nx < 3 and 0 <= ny < 3:
+            t = [list(r) for r in s]
+            t[x][y], t[nx][ny] = t[nx][ny], t[x][y]
+            result.append(tuple(tuple(r) for r in t))
+
+    return result
+
+def astar(start):
+    pq = [(heuristic(start), 0, start, [start])]
+    visited = set()
+
+    while pq:
+        f, g, state, path = heapq.heappop(pq)
+
+        if state == GOAL:
+            return path
+
+        if state in visited:
+            continue
+
+        visited.add(state)
+
+        for n in neighbors(state):
+            if n not in visited:
+                heapq.heappush(pq, (g + 1 + heuristic(n), g + 1, n, path + [n]))
+
+start = (
+    (2, 9, 3),
+    (1, 5, 6),
+    (4, 7, 8)
+)
+
+solution = astar(start)
+
+for i, state in enumerate(solution):
+    print("Step", i)
+    for row in state:
+        print(row)
+    print()
+
+print("Goal State Reached!")
