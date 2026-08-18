@@ -1,0 +1,35 @@
+def f(x):
+    return -(x - 5) ** 2 + 25
+
+def hill_climbing(start):
+    current = start
+    iteration = 0
+
+    print("Iteration\tx\tValue")
+    print("-" * 30)
+
+    while True:
+        print(iteration, "\t", current, "\t", f(current))
+
+        left = current - 1
+        right = current + 1
+
+        if f(left) > f(current):
+            current = left
+        elif f(right) > f(current):
+            current = right
+        else:
+            break
+
+        iteration += 1
+
+    return current, iteration
+
+start = int(input("Enter starting value: "))
+
+best, steps = hill_climbing(start)
+
+print("\nFinal Solution:")
+print("Best x =", best)
+print("Maximum Value =", f(best))
+print("Iterations =", steps)
